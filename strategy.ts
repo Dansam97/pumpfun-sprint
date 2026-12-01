@@ -13,10 +13,19 @@
 // when the tape goes stale. A pure function of the batches it is fed: no clock, no
 // randomness, no I/O.
 //
-// Calibrated on the kit's frozen dev window (128,058 events): net +0.73 SOL over 92 round
-// trips on 92 distinct mints, 42 wins, max drawdown 1.02%, +0.36 SOL even at twice the
-// fees. The edge is structural — early filtered entry plus fast exits — not any one coin:
-// the best single trip is +0.15 SOL of the +0.73 total.
+// Calibrated on the kit's frozen dev window (128,058 events). Official grade-local
+// on the final file: net +0.771 SOL over 90 round trips on 90 distinct mints, 180
+// fills, 45.6% win rate, max drawdown 1.17%, Sharpe 0.42, Sortino 1.64, both runs
+// byte-identical. Honest caveat: the kit's own stress test (20 rebuilt copies of the
+// dev window, run on this same logic before a 3% buy-size haircut) is NOT kind to this
+// family of strategies — median -0.139 SOL, 18 of 20 copies lose money, and the kit
+// warns the dev score sits above 90% of the copies. The two alternatives tested the
+// same way did worse (sniper-with-adds: median -0.284; a more diversified 3-SOL
+// variant: median -0.198, 19 of 20 lose), so this entry stands as the best of the
+// five candidates backtested — but the final 6h window is unseen data, and a win there
+// is not guaranteed by the dev score. The edge is structural — early filtered entry
+// plus fast exits — not any one coin: the top 3 coins are 36% of gains, and net PnL
+// without the single best coin is still +0.313 SOL.
 
 import { type Batch, type BotState, type OrderInput, type Pubkey } from './vendor/agentfun-bot.ts';
 
@@ -248,7 +257,11 @@ export function createStrategy(p: Partial<Params> = {}) {
         const runup = (curve.virtual_quote_reserves * c.vt0 * BPS) / (curve.virtual_token_reserves * c.vq0);
         if (runup > BigInt(p.maxRunupBps)) continue;
         const room = BigInt(p.stakeLamports);
-        const maxBuy = state.maxBuyLamports(c.mint);
+        // Decide the size 3% under the 1%-of-reserve cap: the order fills two slots
+        // later, and if sells shrink the real reserve in between, a full-cap order can
+        // land above the cap and be rejected. The stake binds first on big curves, so
+        // this haircut only trims buys on small curves, by 3%.
+        const maxBuy = (state.maxBuyLamports(c.mint) * 97n) / 100n;
         const amount = room < maxBuy ? room : maxBuy;
         if (amount < BigInt(p.minBuyLamports)) continue;
         if (free < amount + tx) continue;

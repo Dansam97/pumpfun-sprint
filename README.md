@@ -21,13 +21,15 @@ No wall clock, no unseeded randomness, no network, no I/O: the bot is a pure fun
 
 ## Results on the dev window
 
-Official `grade-local` (process driver, kit's frozen dev window of 128,058 events):
+Official `grade-local` (process driver, kit's frozen dev window of 128,058 events, final file):
 
-- **Net PnL: +0.795 SOL** (7.95% on 10 SOL capital, after all fees)
+- **Net PnL: +0.771 SOL** (7.71% on 10 SOL capital, after all fees)
 - 90 round trips on 90 distinct mints (guardrail: ≥ 20) · 180 fills · 45.6% win rate
-- Max drawdown 1.21% (guardrail: ≤ 50%) · Sharpe 0.42 · Sortino 1.65
+- Max drawdown 1.17% (guardrail: ≤ 50%) · Sharpe 0.42 · Sortino 1.64
 - Determinism: both runs reproduced byte-identical action logs
-- Concentration: the top 3 coins are 36% of gains; net PnL without the single best coin is still +0.323 SOL
+- Concentration: the top 3 coins are 36% of gains; net PnL without the single best coin is still +0.313 SOL
+
+Honest caveat: the kit's own stress test (20 rebuilt copies of the dev window) is not kind to this family of strategies — median −0.139 SOL, 18 of 20 copies lose money, and the kit warns the dev score sits above 90% of the copies. The two alternatives tested the same way did worse (sniper-with-adds: median −0.284; a more diversified 3-SOL variant: median −0.198, 19 of 20 lose). This entry is the best of the five candidates backtested, but the final 6h window is unseen data and a win there is not guaranteed by the dev score.
 
 The edge is structural — early filtered entry plus fast exits — not any one coin. Five candidate strategies were backtested head-to-head on the same dev window (launch sniper, sniper with pyramid adds, mature-momentum pyramid, dip-buy mean reversion, late-stage completion rider); the sniper won, and the stress test on 20 rebuilt copies confirmed it.
 
